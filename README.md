@@ -24,15 +24,16 @@ npx playwright test
 The tests are in `tests/`:
 
 - `saucedemo.spec.ts` covers SauceDemo login, error handling, sorting, and cart
-  workflows using the Page Object Model.
-- `saucedemo_login.spec.ts` and `saucedemo_cart.spec.ts` cover additional
-  direct browser workflows.
+  workflows, plus a complete end-to-end checkout flow using the Page Object
+  Model.
 - `api_test.spec.ts` covers JSONPlaceholder API requests.
 
 The SauceDemo Page Object classes are in `pages/`:
 
 - `LoginPage.ts` handles navigation and login actions.
-- `InventoryPage.ts` handles the inventory sort and add-to-cart actions.
+- `InventoryPage.ts` handles inventory sorting, adding items, and opening the cart.
+- `CartPage.ts` verifies cart contents and starts checkout.
+- `CheckoutPage.ts` handles checkout details and order completion.
 
 The browser tests access SauceDemo and the API tests access JSONPlaceholder, so
 those services must be reachable when the tests run.

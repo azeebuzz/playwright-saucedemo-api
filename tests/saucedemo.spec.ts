@@ -4,6 +4,10 @@ import { LoginPage } from '../pages/LoginPage';
 
 import { InventoryPage } from '../pages/InventoryPage';
 
+import { CartPage } from '../pages/CartPage';
+
+import { CheckoutPage } from '../pages/CheckoutPage';
+
 test('Verify successful login on Saucedemo', async ({ page }) => {
     const loginPage = new LoginPage(page);
     const inventoryPage = new InventoryPage(page);
@@ -43,5 +47,40 @@ test('Sort products and add item to cart', async ({ page }) => {
     await inventoryPage.firstAddToCart();
 
     await expect(inventoryPage.cartBadge).toHaveText('1');
+
+});
+
+test('Complete end-to-end checkout flow', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const inventoryPage = new InventoryPage(page);
+    const cartPage = new CartPage(page);
+    const checkoutPage = new CheckoutPage(page);
+
+    await loginPage.goto();
+    await loginPage.login('standard_user', 'secret_sauce');
+
+    await expect(inventoryPage.pageTitle).toBeVisible();
+    await expect(page).toHaveURL(/inventory\.html/);
+    console.log('Login Successful');
+
+    await inventoryPage.lowToHighSort();
+    await inventoryPage.firstAddToCart();
+
+    await expect(inventoryPage.cartBadge).toHaveText('1');
+    console.log('Product added to Cart');
+
+    await inventoryPage.openCart();
+
+    await expect(cartPage.productName).toBeVisible();
+    console.log('Now in cartPage');
+
+    await cartPage.doCheckout();
+    console.log('Moving to Checkout');
+
+    await checkoutPage.fillDetails('Azeeb Us Zamaan', 'K A', '600011');
+    await checkoutPage.clickFinish();
+
+    await expect(checkoutPage.confirmationMessage).toBeVisible();
+    console.log('Order Successful');
 
 });

@@ -7,7 +7,7 @@ export class CartPage {
 
     constructor(page: Page) {
         this.page = page;
-        this.productName = page.locator('[data-test="inventory-item-name"]');
+        this.productName = page.locator('.cart_list [data-test="inventory-item-name"]');
         this.checkoutButton = page.getByRole('button', { name: 'Checkout' });
     }
 
