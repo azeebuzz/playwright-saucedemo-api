@@ -8,6 +8,8 @@ import { CartPage } from '../pages/CartPage';
 
 import { CheckoutPage } from '../pages/CheckoutPage';
 
+import checkoutData from '../test-data/checkoutData.json' with {type: 'json'};
+
 test('Verify successful login on Saucedemo', async ({ page }) => {
     const loginPage = new LoginPage(page);
     const inventoryPage = new InventoryPage(page);
@@ -50,37 +52,43 @@ test('Sort products and add item to cart', async ({ page }) => {
 
 });
 
-test('Complete end-to-end checkout flow', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    const inventoryPage = new InventoryPage(page);
-    const cartPage = new CartPage(page);
-    const checkoutPage = new CheckoutPage(page);
+for (const data of checkoutData) {
 
-    await loginPage.goto();
-    await loginPage.login('standard_user', 'secret_sauce');
+    test(data.testName, async ({ page }) => {
+        const loginPage = new LoginPage(page);
+        const inventoryPage = new InventoryPage(page);
+        const cartPage = new CartPage(page);
+        const checkoutPage = new CheckoutPage(page);
 
-    await expect(inventoryPage.pageTitle).toBeVisible();
-    await expect(page).toHaveURL(/inventory\.html/);
-    console.log('Login Successful');
+        await loginPage.goto();
+        await loginPage.login('standard_user', 'secret_sauce');
 
-    await inventoryPage.lowToHighSort();
-    await inventoryPage.firstAddToCart();
+        await expect(inventoryPage.pageTitle).toBeVisible();
+        await expect(page).toHaveURL(/inventory\.html/);
+        console.log('Login Successful');
 
-    await expect(inventoryPage.cartBadge).toHaveText('1');
-    console.log('Product added to Cart');
+        await inventoryPage.lowToHighSort();
+        await inventoryPage.firstAddToCart();
 
-    await inventoryPage.openCart();
+        await expect(inventoryPage.cartBadge).toHaveText('1');
+        console.log('Product added to Cart');
 
-    await expect(cartPage.productName).toBeVisible();
-    console.log('Now in cartPage');
+        await inventoryPage.openCart();
 
-    await cartPage.doCheckout();
-    console.log('Moving to Checkout');
+        await expect(cartPage.productName).toBeVisible();
+        console.log('Now in cartPage');
 
-    await checkoutPage.fillDetails('Azeeb Us Zamaan', 'K A', '600011');
-    await checkoutPage.clickFinish();
+        await cartPage.doCheckout();
+        console.log('Moving to Checkout');
 
-    await expect(checkoutPage.confirmationMessage).toBeVisible();
-    console.log('Order Successful');
+        await checkoutPage.fillDetails(data.firstName, data.lastName, data.postalCode);
 
-});
+        if (data.expectedError === "") {
+            await checkoutPage.clickFinish();
+            await expect(checkoutPage.confirmationMessage).toBeVisible();
+            console.log('Order Successful');
+        } else {
+            await expect(checkoutPage.errorMessage).toContainText(data.expectedError);
+        }
+    });
+}

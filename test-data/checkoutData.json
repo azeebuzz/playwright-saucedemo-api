@@ -1,0 +1,23 @@
+[
+    {
+        "testName": "Complete end-to-end checkout flow with valid details",
+        "firstName": "Azeeb Us Zamaan",
+        "lastName": "K A",
+        "postalCode": "600011",
+        "expectedError": ""
+    },
+    {
+        "testName": "Verify error message when first name is missing",
+        "firstName": "",
+        "lastName": "K A",
+        "postalCode": "600011",
+        "expectedError": "Error: First Name is required"
+    },
+    {
+        "testName": "Verify error message when postal code is missing",
+        "firstName": "Azeeb Us Zamaan",
+        "lastName": "K A",
+        "postalCode": "",
+        "expectedError": "Error: Postal Code is required"
+    }
+]

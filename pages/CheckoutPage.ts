@@ -9,6 +9,7 @@ export class CheckoutPage {
     readonly cancelButton: Locator;
     readonly finishButton: Locator;
     readonly confirmationMessage: Locator;
+    readonly errorMessage: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -19,6 +20,7 @@ export class CheckoutPage {
         this.cancelButton = page.getByRole('button', { name: 'Cancel' });
         this.finishButton = page.getByRole('button', { name: 'Finish' });
         this.confirmationMessage = page.getByText('Thank you for your order!');
+        this.errorMessage = page.locator('[data-test="error"]');
     }
 
     async fillDetails(firstName: string, lastName: string, postalCode: string) {
