@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('Verify GET request returns 200 and valid data', async ({ request }) => {
-    const getResponse = await request.get('https://jsonplaceholder.typicode.com/users/1');
+    const getResponse = await request.get(`${process.env.API_BASE_URL}/users/1`);
 
     expect(getResponse.status()).toBe(200);
 
@@ -11,7 +11,7 @@ test('Verify GET request returns 200 and valid data', async ({ request }) => {
 });
 
 test('Verify POST request returns 201 and created', async ({ request }) => {
-    const postResponse = await request.post('https://jsonplaceholder.typicode.com/posts', {
+    const postResponse = await request.post(`${process.env.API_BASE_URL}/posts`, {
 
         data: {
             title: 'Playwright API Practice',
@@ -28,7 +28,7 @@ test('Verify POST request returns 201 and created', async ({ request }) => {
 });
 
 test('Verify PUT request updates entire post and returns 200', async ({ request }) => {
-    const putResponse = await request.put('https://jsonplaceholder.typicode.com/posts/1', {
+    const putResponse = await request.put(`${process.env.API_BASE_URL}/posts/1`, {
         data: {
             id: 1,
             userId: 1,
@@ -48,7 +48,7 @@ test('Verify PUT request updates entire post and returns 200', async ({ request 
 
 
 test('Verify PATCH request partially updates post and returns 200', async ({ request }) => {
-    const patchResponse = await request.patch('https://jsonplaceholder.typicode.com/posts/1', {
+    const patchResponse = await request.patch(`${process.env.API_BASE_URL}/posts/1`, {
         data: {
             title: 'Only PATCH Update',
         },
@@ -63,14 +63,14 @@ test('Verify PATCH request partially updates post and returns 200', async ({ req
 
 
 test('Verify DELETE request is success and returns 200', async ({ request }) => {
-    const response = await request.delete('https://jsonplaceholder.typicode.com/posts/1');
+    const response = await request.delete(`${process.env.API_BASE_URL}/posts/1`);
 
     expect(response.status()).toBe(200);
 });
 
 test('Verify GET non-existent user returns 404 Not Found', async ({ request }) => {
     // 1. Request a user ID that does not exist on the server (/users/9999)
-    const response = await request.get('https://jsonplaceholder.typicode.com/posts/9999');
+    const response = await request.get(`${process.env.API_BASE_URL}/posts/9999`);
 
     // 2. Assert that the server properly rejects it with 404
 
@@ -78,14 +78,19 @@ test('Verify GET non-existent user returns 404 Not Found', async ({ request }) =
     expect(response.status()).toBe(404);
 });
 
-test('Verify API Request with Authorization Beared header', async ({ request }) => {
-    const response = await request.get('https://jsonplaceholder.typicode.com/posts/1', {
+
+
+test('Verify API request with Authorization Bearer header', async ({ request }) => {
+    // 1. Send a GET request with an options object containing 'headers'
+    const response = await request.get(`${process.env.API_BASE_URL}/posts/1`, {
         headers: {
-            'Authorization': 'Bearer test-token-123',
+            'Authorization': 'Bearer my-sample-jwt-token-123',
             'Accept': 'application/json',
         },
     });
 
+    // 2. Verify the server accepts the request and returns 200
+    expect(response.status()).toBe(200);
 });
 
 
