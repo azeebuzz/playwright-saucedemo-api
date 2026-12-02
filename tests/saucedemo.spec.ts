@@ -1,18 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/testFixtures';
+import checkoutData from '../test-data/checkoutData.json' with { type: 'json' };
 
-import { LoginPage } from '../pages/LoginPage';
 
-import { InventoryPage } from '../pages/InventoryPage';
-
-import { CartPage } from '../pages/CartPage';
-
-import { CheckoutPage } from '../pages/CheckoutPage';
-
-import checkoutData from '../test-data/checkoutData.json' with {type: 'json'};
-
-test('Verify successful login on Saucedemo', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    const inventoryPage = new InventoryPage(page);
+test('Verify successful login on Saucedemo', async ({ page, loginPage, inventoryPage }) => {
     await loginPage.goto();
     await loginPage.login(process.env.SAUCE_USERNAME!, process.env.SAUCE_PASSWORD!);
 
@@ -20,8 +10,7 @@ test('Verify successful login on Saucedemo', async ({ page }) => {
     await expect(page).toHaveURL(/inventory\.html/);
 });
 
-test('Verify error message on Invalid Login', async ({ page }) => {
-    const loginPage = new LoginPage(page);
+test('Verify error message on Invalid Login', async ({ page, loginPage }) => {
     await loginPage.goto();
     await loginPage.login(process.env.SAUCE_USERNAME!, 'wrong_password');
 
@@ -29,8 +18,7 @@ test('Verify error message on Invalid Login', async ({ page }) => {
     await expect(page).not.toHaveURL(/inventory\.html/);
 });
 
-test('Verify error message on locked_out user', async ({ page }) => {
-    const loginPage = new LoginPage(page);
+test('Verify error message on locked_out user', async ({ page, loginPage }) => {
     await loginPage.goto();
     await loginPage.login('locked_out_user', process.env.SAUCE_PASSWORD!);
 
@@ -38,10 +26,7 @@ test('Verify error message on locked_out user', async ({ page }) => {
     await expect(page).not.toHaveURL(/inventory\.html/);
 });
 
-test('Sort products and add item to cart', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    const inventoryPage = new InventoryPage(page);
-
+test('Sort products and add item to cart', async ({ page, loginPage, inventoryPage }) => {
     await loginPage.goto();
     await loginPage.login(process.env.SAUCE_USERNAME!, process.env.SAUCE_PASSWORD!);
 
@@ -54,11 +39,7 @@ test('Sort products and add item to cart', async ({ page }) => {
 
 for (const data of checkoutData) {
 
-    test(data.testName, async ({ page }) => {
-        const loginPage = new LoginPage(page);
-        const inventoryPage = new InventoryPage(page);
-        const cartPage = new CartPage(page);
-        const checkoutPage = new CheckoutPage(page);
+    test(data.testName, async ({ page, loginPage, inventoryPage, cartPage, checkoutPage }) => {
 
         await loginPage.goto();
         await loginPage.login(process.env.SAUCE_USERNAME!, process.env.SAUCE_PASSWORD!);

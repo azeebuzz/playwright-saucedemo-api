@@ -1,7 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { ApiClient } from '../api/ApiClient';
+import { test, expect } from '../fixtures/testFixtures';
 
-test('Verify GET request returns 200 and valid data', async ({ request }) => {
-    const getResponse = await request.get(`${process.env.API_BASE_URL}/users/1`);
+test('Verify GET request returns 200 and valid data', async ({ apiClient }) => {
+    const getResponse = await apiClient.getUser(1);
 
     expect(getResponse.status()).toBe(200);
 
@@ -10,15 +11,8 @@ test('Verify GET request returns 200 and valid data', async ({ request }) => {
     expect(getResponseBody.username).toBe('Bret');
 });
 
-test('Verify POST request returns 201 and created', async ({ request }) => {
-    const postResponse = await request.post(`${process.env.API_BASE_URL}/posts`, {
-
-        data: {
-            title: 'Playwright API Practice',
-            body: 'API Things',
-            userId: 2,
-        },
-    });
+test('Verify POST request returns 201 and created', async ({ apiClient }) => {
+    const postResponse = await apiClient.createPost('Playwright API Practice', 'API Things', 2);
 
     expect(postResponse.status()).toBe(201);
     const postResponseBody = await postResponse.json();
@@ -27,15 +21,9 @@ test('Verify POST request returns 201 and created', async ({ request }) => {
     expect(postResponseBody.body).toBe('API Things');
 });
 
-test('Verify PUT request updates entire post and returns 200', async ({ request }) => {
-    const putResponse = await request.put(`${process.env.API_BASE_URL}/posts/1`, {
-        data: {
-            id: 1,
-            userId: 1,
-            title: 'Completely Updated Title',
-            body: 'Completely Updated Body',
-        },
-    });
+test('Verify PUT request updates entire post and returns 200', async ({ apiClient }) => {
+
+    const putResponse = await apiClient.updatePost(1, 1, 1, 'Completely Updated Title', 'Completely Updated Body');
 
     expect(putResponse.status()).toBe(200);
 
@@ -47,12 +35,8 @@ test('Verify PUT request updates entire post and returns 200', async ({ request 
 });
 
 
-test('Verify PATCH request partially updates post and returns 200', async ({ request }) => {
-    const patchResponse = await request.patch(`${process.env.API_BASE_URL}/posts/1`, {
-        data: {
-            title: 'Only PATCH Update',
-        },
-    });
+test('Verify PATCH request partially updates post and returns 200', async ({ apiClient }) => {
+    const patchResponse = await apiClient.patchPost(1, 'Only PATCH Update');
 
     expect(patchResponse.status()).toBe(200);
     const patchResponseBody = await patchResponse.json();
@@ -62,15 +46,15 @@ test('Verify PATCH request partially updates post and returns 200', async ({ req
 });
 
 
-test('Verify DELETE request is success and returns 200', async ({ request }) => {
-    const response = await request.delete(`${process.env.API_BASE_URL}/posts/1`);
+test('Verify DELETE request is success and returns 200', async ({ apiClient }) => {
+    const response = await apiClient.deletePost(1);
 
     expect(response.status()).toBe(200);
 });
 
-test('Verify GET non-existent user returns 404 Not Found', async ({ request }) => {
+test('Verify GET non-existent user returns 404 Not Found', async ({ apiClient }) => {
     // 1. Request a user ID that does not exist on the server (/users/9999)
-    const response = await request.get(`${process.env.API_BASE_URL}/posts/9999`);
+    const response = await apiClient.getPost(9999);
 
     // 2. Assert that the server properly rejects it with 404
 
@@ -80,14 +64,10 @@ test('Verify GET non-existent user returns 404 Not Found', async ({ request }) =
 
 
 
-test('Verify API request with Authorization Bearer header', async ({ request }) => {
+test('Verify API request with Authorization Bearer header', async ({ apiClient }) => {
     // 1. Send a GET request with an options object containing 'headers'
-    const response = await request.get(`${process.env.API_BASE_URL}/posts/1`, {
-        headers: {
-            'Authorization': 'Bearer my-sample-jwt-token-123',
-            'Accept': 'application/json',
-        },
-    });
+
+    const response = await apiClient.getPostWithAuth(1, 'my-sample-jwt-token-123');
 
     // 2. Verify the server accepts the request and returns 200
     expect(response.status()).toBe(200);
