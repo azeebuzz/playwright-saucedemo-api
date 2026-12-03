@@ -1,4 +1,3 @@
-import { ApiClient } from '../api/ApiClient';
 import { test, expect } from '../fixtures/testFixtures';
 
 test('Verify GET request returns 200 and valid data', async ({ apiClient }) => {
